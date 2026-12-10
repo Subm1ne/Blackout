@@ -6,9 +6,7 @@ A short first-person horror game where the power is out and the player must find
 
 | Name | Student No | GitHub | Role |
 |------|------------|--------|------|
-| _TODO_ | _TODO_ | [@Subm1ne](https://github.com/Subm1ne) | _TODO_ (e.g. Unity integration) |
-| _TODO_ | _TODO_ | _TODO_ | _TODO_ (e.g. sound design & recording) |
-| _TODO_ | _TODO_ | _TODO_ | _TODO_ (e.g. level & gameplay) |
+| Muhammed Can Ablay | 230404038 | [@Subm1ne](https://github.com/Subm1ne) | Solo developer: sound design & recording, Unity integration, level & gameplay |
 
 **Engine:** Unity 6 (6000.6.12f1), Universal Render Pipeline
 
