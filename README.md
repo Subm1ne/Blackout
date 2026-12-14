@@ -129,7 +129,7 @@ Open `Assets/Scenes/House.unity`. Every sound has an empty slot; drag the clip i
 
 **Variation:** footsteps, creaks, thunder, creature steps and growls pick a random clip (never the same one twice in a row) and a random pitch.
 
-**Creature model (Mixamo):** import the FBX, set Rig to Humanoid, put the model under `Creature`, delete the capsule `Model`, add an Animator with `Assets/Animation/Creature.controller` (Apply Root Motion off), and drag the idle, walk and run clips into its Locomotion blend tree (Speed 0, 1.5, 3.8).
+**Creature model:** the Creep from the Asset Store, with its own idle, walk and fast-walk animations blended by speed in `Assets/Animation/Creature.controller`.
 
 ## 9. Credits & Licences
 
@@ -137,4 +137,8 @@ List every sound or asset we didn't make ourselves, with its link and licence.
 
 | Asset | Author | Link | Licence |
 |---|---|---|---|
-| _None yet_ | | | |
+| Wasteland Cabin (furniture) | Asset Store publisher | https://assetstore.unity.com/packages/slug/94865 | Free, Standard Unity Asset Store EULA |
+| Abandoned Asylum (doors, windows, bath, beds, shelves, lamps, wall and tile textures) | Asset Store publisher | https://assetstore.unity.com/packages/slug/49137 | Free, Standard Unity Asset Store EULA |
+| Creep Horror Creature (creature model and animations) | Asset Store publisher | https://assetstore.unity.com/packages/slug/244853 | Free, Standard Unity Asset Store EULA |
+| Sockets and Fuse Box Pack (fuse box) | Asset Store publisher | https://assetstore.unity.com/packages/slug/148620 | Free, Standard Unity Asset Store EULA |
+| CultureSeoulStation284 (wallpaper and dark wood textures) | Asset Store publisher | https://assetstore.unity.com/packages/slug/302333 | Free, Standard Unity Asset Store EULA |
