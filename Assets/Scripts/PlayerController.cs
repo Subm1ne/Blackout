@@ -16,13 +16,11 @@ public class PlayerController : MonoBehaviour
 
     void Awake() => body = GetComponent<CharacterController>();
 
-    void Start() => Cursor.lockState = CursorLockMode.Locked;
-
     void Update()
     {
         var keys = Keyboard.current;
         var mouse = Mouse.current;
-        if (keys == null || mouse == null) return;
+        if (keys == null || mouse == null || Time.timeScale == 0) return;
 
         var look = mouse.delta.ReadValue() * lookSpeed;
         transform.Rotate(0, look.x, 0);
