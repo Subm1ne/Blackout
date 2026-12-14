@@ -68,9 +68,9 @@ Update this table as you work.
 | 1 | Rain & wind outside | Ambience | Always on (2D loop) | Whole house, muffled indoors | Internet (Freesound – TBD) | Sets the storm mood, hides small sounds | Planned |
 | 2 | Distant thunder | Ambience | Game state (random timer) | Whole game, every 30–60 s | Internet (Freesound – TBD) | Startles the player, breaks silence | Planned |
 | 3 | Room tone per room (clock, pipes, drips) | Ambience | Enter area | Living room / kitchen / basement | Own recording | Player can tell the room by ear | Planned |
-| 4 | Player footsteps – wood | Foley | Movement (animation event) | Wooden floors, stairs | Own recording | Tells the surface; louder when running | Planned |
-| 5 | Player footsteps – carpet | Foley | Movement (animation event) | Bedrooms | Own recording | Quiet surface, safe to move on | Planned |
-| 6 | Player footsteps – tile/concrete | Foley | Movement (animation event) | Kitchen, bathroom, basement | Own recording | Tells the surface | Planned |
+| 4 | Player footsteps – wood | Foley | Movement (distance walked) | Wooden floors, stairs | Own recording | Tells the surface; louder when running | Planned |
+| 5 | Player footsteps – carpet | Foley | Movement (distance walked) | Bedrooms | Own recording | Quiet surface, safe to move on | Planned |
+| 6 | Player footsteps – tile/concrete | Foley | Movement (distance walked) | Kitchen, bathroom, basement | Own recording | Tells the surface | Planned |
 | 7 | Floor creak | Foley | Movement (random on wood) | Hallway, upstairs | Own recording | Adds tension, can attract the creature | Planned |
 | 8 | Door open / close | Foley | Key press (E) | All doors | Own recording | Interaction feedback | Planned |
 | 9 | Drawer open / close | Foley | Key press (E) | Drawers, cupboards | Own recording | Interaction feedback while searching | Planned |

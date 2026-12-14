@@ -1,0 +1,5 @@
+{
+    "name": "Blackout",
+    "references": ["Unity.InputSystem"],
+    "autoReferenced": true
+}
