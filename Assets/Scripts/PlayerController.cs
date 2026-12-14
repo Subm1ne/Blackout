@@ -10,6 +10,8 @@ public class PlayerController : MonoBehaviour
 
     public bool IsRunning { get; private set; }
     public bool IsCrouching { get; private set; }
+    public bool IsMoving { get; private set; }
+    public bool IsHidden { get; set; }
 
     CharacterController body;
     float pitch, fall;
@@ -27,13 +29,20 @@ public class PlayerController : MonoBehaviour
         pitch = Mathf.Clamp(pitch - look.y, -85, 85);
         view.localRotation = Quaternion.Euler(pitch, 0, 0);
 
+        if (IsHidden)
+        {
+            IsRunning = IsMoving = false;
+            return;
+        }
+
         var input = Vector2.ClampMagnitude(new Vector2(
             (keys.dKey.isPressed ? 1 : 0) - (keys.aKey.isPressed ? 1 : 0),
             (keys.wKey.isPressed ? 1 : 0) - (keys.sKey.isPressed ? 1 : 0)), 1);
 
         // stay crouched while something is overhead
         IsCrouching = keys.leftCtrlKey.isPressed || (IsCrouching && !CanStand());
-        IsRunning = !IsCrouching && keys.leftShiftKey.isPressed && input != Vector2.zero;
+        IsMoving = input != Vector2.zero;
+        IsRunning = !IsCrouching && keys.leftShiftKey.isPressed && IsMoving;
 
         body.height = IsCrouching ? crouchHeight : standHeight;
         body.center = Vector3.up * (body.height / 2);

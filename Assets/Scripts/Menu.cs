@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 /// <summary>Start, pause (Esc) and win screens.</summary>
 public class Menu : MonoBehaviour
 {
-    enum Screens { Start, Playing, Paused, Won }
+    enum Screens { Start, Playing, Paused, Won, Caught }
 
     public GameState state;
     public AudioSource click;
@@ -27,7 +27,12 @@ public class Menu : MonoBehaviour
         else if (screen == Screens.Paused) Show(Screens.Playing);
     }
 
-    void Win() => Show(Screens.Won);
+    void Win()
+    {
+        if (screen != Screens.Caught) Show(Screens.Won);
+    }
+
+    public void Caught() => Show(Screens.Caught);
 
     void Show(Screens next)
     {
@@ -44,7 +49,7 @@ public class Menu : MonoBehaviour
         if (screen == Screens.Playing) return;
         var area = new Rect(Screen.width / 2 - 100, Screen.height / 2 - 80, 200, 200);
         GUILayout.BeginArea(area);
-        GUILayout.Box(screen == Screens.Won ? "The lights are back." : "BLACKOUT");
+        GUILayout.Box(screen == Screens.Won ? "The lights are back." : screen == Screens.Caught ? "It found you." : "BLACKOUT");
         if (screen == Screens.Start && Button("Start")) Show(Screens.Playing);
         if (screen == Screens.Paused && Button("Resume")) Show(Screens.Playing);
         if (screen != Screens.Start && Button("Restart"))
