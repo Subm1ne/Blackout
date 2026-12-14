@@ -7,6 +7,7 @@ public class HidingSpot : Interactable
     public Transform inside;
     public AudioSource source;
     public AudioClip enterClip, exitClip;
+    public float eyeHeight = 1.65f; // low for under the bed
 
     PlayerController player;
     Vector3 outside;
@@ -40,5 +41,6 @@ public class HidingSpot : Interactable
         body.enabled = false;
         player.transform.position = position;
         body.enabled = !hide;
+        if (hide) player.view.localPosition = Vector3.up * eyeHeight;
     }
 }

@@ -14,30 +14,44 @@ public class Creature : MonoBehaviour
     public Transform[] patrolPoints;
     public float walkSpeed = 1.5f, chaseSpeed = 3.8f, poweredChaseSpeed = 4.3f;
     public float sightRange = 14, sightAngle = 60, runHearing = 12, walkHearing = 4;
-    public float giveUpSeconds = 5, catchDistance = 1.3f;
+    public float giveUpSeconds = 5, catchDistance = 1.3f, doorReach = 1.3f;
 
     public State Current { get; private set; }
     public event Action<State> StateChanged;
 
     NavMeshAgent agent;
+    Animator animator; // optional: the Mixamo model's animator, driven by "Speed"
+    Door[] doors;
     Vector3 lastKnown;
     float lostSeconds;
     int point = -1;
-    bool caught;
+    bool caught, heardNoise;
 
-    void Awake() => agent = GetComponent<NavMeshAgent>();
+    void Awake()
+    {
+        agent = GetComponent<NavMeshAgent>();
+        animator = GetComponentInChildren<Animator>();
+    }
 
     void Start()
     {
         game.PowerRestored += () => chaseSpeed = poweredChaseSpeed; // the house wakes it up
+        doors = Array.FindAll(FindObjectsByType<Door>(), door => door.openAngle != 0);
         NextPatrolPoint();
+    }
+
+    /// <summary>A sound the player made at a spot, such as a creaking floorboard.</summary>
+    public void HearNoise(Vector3 at, float range)
+    {
+        if (!player.IsHidden && Vector3.Distance(transform.position, at) < range) heardNoise = true;
     }
 
     void Update()
     {
         if (caught) return;
         bool sees = Sees();
-        bool hears = Hears();
+        bool hears = Hears() || heardNoise;
+        heardNoise = false;
         if (sees || hears) lastKnown = player.transform.position;
         lostSeconds = sees ? 0 : lostSeconds + Time.deltaTime;
         bool arrived = !agent.pathPending && agent.remainingDistance < 0.5f;
@@ -54,6 +68,9 @@ public class Creature : MonoBehaviour
         else if (Current == State.Investigate) agent.SetDestination(lastKnown);
         else if (arrived) NextPatrolPoint();
 
+        OpenNearbyDoors();
+        if (animator) animator.SetFloat("Speed", agent.velocity.magnitude);
+
         if (!player.IsHidden && Vector3.Distance(transform.position, player.transform.position) < catchDistance)
         {
             caught = true;
@@ -69,6 +86,18 @@ public class Creature : MonoBehaviour
         if (hears) return State.Investigate;
         if (current == State.Investigate && arrived) return State.Patrol;
         return current;
+    }
+
+    void OpenNearbyDoors()
+    {
+        var here = transform.position;
+        foreach (var door in doors)
+        {
+            var center = door.Center;
+            float height = center.y - here.y;
+            if (door.IsOpen || height < 0 || height > 2.5f) continue; // closed door on this floor only
+            if (new Vector2(center.x - here.x, center.z - here.z).magnitude < doorReach) door.Open();
+        }
     }
 
     bool Sees()

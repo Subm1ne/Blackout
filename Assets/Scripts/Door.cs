@@ -9,6 +9,9 @@ public class Door : Interactable
     public AudioSource source;
     public AudioClip openClip, closeClip;
 
+    public bool IsOpen => open;
+    public Vector3 Center { get; private set; } // panel centre when closed
+
     bool open;
     float amount;
     Vector3 closedPosition;
@@ -18,6 +21,12 @@ public class Door : Interactable
     {
         closedPosition = transform.localPosition;
         closedRotation = transform.localRotation;
+        Center = GetComponentInChildren<Renderer>().bounds.center;
+    }
+
+    public void Open()
+    {
+        if (!open) Interact(null);
     }
 
     public override string Prompt(GameState state) => open ? "Close" : "Open";

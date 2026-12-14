@@ -5,19 +5,23 @@ public class Footsteps : MonoBehaviour
 {
     public AudioSource source;
     public AudioClip[] wood, carpet, tile;
-    public float walkStride = 1.6f, runStride = 2.2f;
+    public AudioClip[] creaks; // wood only; a creak can draw the creature
+    public float walkStride = 1.6f, runStride = 2.2f, creakChance = 0.15f, creakHearing = 8;
 
     PlayerController player;
     CharacterController body;
     SurfaceType surface;
     float travelled;
-    int last = -1;
+    int last = -1, lastCreak = -1;
+    Creature creature;
 
     void Awake()
     {
         player = GetComponent<PlayerController>();
         body = GetComponent<CharacterController>();
     }
+
+    void Start() => creature = FindAnyObjectByType<Creature>();
 
     void OnControllerColliderHit(ControllerColliderHit hit)
     {
@@ -35,6 +39,14 @@ public class Footsteps : MonoBehaviour
 
     void Step()
     {
+        if (surface == SurfaceType.Wood && !player.IsCrouching && creaks != null && creaks.Length > 0
+            && Random.value < creakChance)
+        {
+            lastCreak = PickClipIndex(creaks.Length, lastCreak);
+            source.PlayOneShot(creaks[lastCreak]);
+            if (creature) creature.HearNoise(transform.position, creakHearing);
+        }
+
         var clips = surface == SurfaceType.Carpet ? carpet : surface == SurfaceType.Tile ? tile : wood;
         if (clips == null || clips.Length == 0) return;
         last = PickClipIndex(clips.Length, last);
