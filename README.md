@@ -23,7 +23,7 @@ During a storm, the power goes out in an old two-storey house. The player wakes 
 
 ## 3. Core Loop
 
-Listen → explore a room with the flashlight → find a fuse (or batteries) → avoid the creature by hiding or staying still → bring the fuse to the fuse box → the house reacts (new area opens, the creature gets more aggressive)
+Listen → explore a room with the flashlight → find a fuse (or batteries) → avoid the creature by hiding or staying still → bring the fuses to the fuse box in the basement → when all three are in, the lights come back, the creature gets faster and the ending plays
 
 ## 4. Controls
 
@@ -32,9 +32,10 @@ Listen → explore a room with the flashlight → find a fuse (or batteries) →
 | WASD | Move |
 | Mouse | Look around |
 | Shift | Run (louder footsteps) |
-| Ctrl | Crouch (quieter footsteps) |
+| Ctrl | Crouch (quieter footsteps; the creature cannot hear you) |
 | F | Flashlight on / off |
-| E | Interact (doors, drawers, pick up, fuse box) |
+| E | Interact (doors, drawers, fuse box, hide / leave a hiding spot) |
+| Walk over | Pick up fuses and batteries |
 | Esc | Pause menu |
 
 ## 5. Scope
@@ -88,14 +89,49 @@ Update this table as you work.
 | 21 | Hiding (wardrobe door, cloth) | Foley | Key press (E) | Hiding spots | Own recording | Feedback for hiding | Planned |
 | 22 | Tension drone | Music | Game state (creature near / chase) | During danger | AI – Suno, prompt TBD | Builds tension | Planned |
 | 23 | Lights back on + ending music | Music | Game state (all fuses in) | Ending | AI – Suno, prompt TBD | Relief, end of the game | Planned |
-| 24 | Menu hover / click | UI | UI click | Main & pause menu | Internet (Pixabay – TBD) | UI feedback | Planned |
+| 24 | Menu click | UI | UI click | Main & pause menu | Internet (Pixabay – TBD) | UI feedback | Planned |
 
 **Category:** Ambience / Foley / SFX / UI / Music / Voice
 **Trigger:** UI click · Distance (3D) · Enter area · Key press · Collision · Movement · Speed · Game state
 **Source:** Own recording / Internet (link) / AI (tool + prompt)
 **Status:** Planned / Implemented / Final
 
-## 8. Credits & Licences
+## 8. Unity Setup
+
+Open `Assets/Scenes/House.unity`. Every sound has an empty slot; drag the clip into the field below. A missing clip never breaks the game.
+
+| # | Sound | Object in the scene | Field |
+|---|---|---|---|
+| 1 | Rain & wind | `Game/Audio_Rain` | AudioClip (stereo loop) |
+| 2 | Thunder | `Game` → Thunder | Clips (several; the lightning flash comes first) |
+| 3 | Room tones | `House/Room_Living`, `Room_Kitchen`, `Room_Bath`, `Room_Bedroom`, `Room_Basement` → `Audio_Room_*`; basement drip: `House/Drip/Audio_Drip` (3D) | AudioClip (loop) |
+| 4–6 | Player footsteps | `Player` → Footsteps | Wood / Carpet / Tile (several each) |
+| 7 | Floor creak | `Player` → Footsteps | Creaks |
+| 8 | Door | `House/Door_*` → Door | Open Clip / Close Clip |
+| 9 | Drawer | `House/Drawer_Living`, `Drawer_Kitchen` → Door | Open Clip / Close Clip |
+| 10 | Flashlight click | `Player/View/Audio_FlashlightClick` | AudioClip |
+| 11 | Low battery buzz | `Player/View/Audio_FlashlightBuzz` | AudioClip (loop) |
+| 12 | Battery pickup | `House/Battery_*/Audio_Pickup` | AudioClip |
+| 13 | Fuse pickup | `House/Fuse_*/Audio_Pickup` | AudioClip |
+| 14 | Fuse hint | `House/Fuse_*/Audio_Hint` | AudioClip (loop) |
+| 15 | Fuse box hum | `House/FuseBoxAudio/Audio_Hum` | AudioClip (loop) |
+| 16 | Fuse inserted + surge | `House/FuseBoxAudio/Audio_Insert`, `Audio_Surge` | AudioClip |
+| 17 | Creature footsteps | `Creature` → CreatureAudio | Step Clips |
+| 18 | Creature breathing / growl | `Creature/Audio_CreatureBreath` (loop); `Creature` → CreatureAudio | AudioClip; Growls |
+| 19 | Creature scream | `Creature` → CreatureAudio | Scream |
+| 20 | Heartbeat | `Game/Audio_Heartbeat` | AudioClip (loop) |
+| 21 | Hiding | `House/Wardrobe_Living`, `Wardrobe_Bedroom`, `Bed_KidRoom` → HidingSpot | Enter Clip / Exit Clip |
+| 22 | Tension drone | `Game/Audio_Tension` | AudioClip (loop) |
+| 23 | Ending music | `Game/Audio_EndingMusic` | AudioClip |
+| 24 | Menu click | `Game/Audio_UIClick` | AudioClip |
+
+**Mixer:** `Assets/Audio/Main.mixer` with Music, SFX and Ambience groups. Every AudioSource is routed to one of them. Sounds in the world are 3D; rain, room tones, heartbeat, music and UI are 2D.
+
+**Variation:** footsteps, creaks, thunder, creature steps and growls pick a random clip (never the same one twice in a row) and a random pitch.
+
+**Creature model (Mixamo):** import the FBX, set Rig to Humanoid, put the model under `Creature`, delete the capsule `Model`, add an Animator with `Assets/Animation/Creature.controller` (Apply Root Motion off), and drag the idle, walk and run clips into its Locomotion blend tree (Speed 0, 1.5, 3.8).
+
+## 9. Credits & Licences
 
 List every sound or asset we didn't make ourselves, with its link and licence.
 
