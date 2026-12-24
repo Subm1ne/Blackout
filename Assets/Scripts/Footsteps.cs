@@ -6,7 +6,7 @@ public class Footsteps : MonoBehaviour
     public AudioSource source;
     public AudioClip[] wood, carpet, tile;
     public AudioClip[] creaks; // wood only; a creak can draw the creature
-    public float walkStride = 1.6f, runStride = 2.2f, creakChance = 0.15f, creakHearing = 8;
+    public float walkStride = 1.6f, runStride = 2.2f, creakChance = 0.15f, creakHearing = 8, carpetVolume = 0.5f;
 
     PlayerController player;
     CharacterController body;
@@ -51,7 +51,8 @@ public class Footsteps : MonoBehaviour
         if (clips == null || clips.Length == 0) return;
         last = PickClipIndex(clips.Length, last);
         source.pitch = Random.Range(0.9f, 1.1f);
-        source.PlayOneShot(clips[last], player.IsCrouching ? 0.35f : player.IsRunning ? 1f : 0.7f);
+        float volume = player.IsCrouching ? 0.35f : player.IsRunning ? 1f : 0.7f;
+        source.PlayOneShot(clips[last], surface == SurfaceType.Carpet ? volume * carpetVolume : volume);
     }
 
     /// <summary>Random index that never repeats the previous one; -1 when there are no clips.</summary>

@@ -12,7 +12,9 @@ public class FuseBox : Interactable
     }
 
     public override string Prompt(GameState state) =>
-        state.PowerOn ? "Power is on" : state.Carried > 0 ? "Insert fuses" : "You need fuses";
+        state.PowerOn ? "The power is on" : state.Carried > 0 ? "Insert fuses" : "Fuses are missing";
+
+    public override bool CanUse(GameState state) => state.Carried > 0;
 
     public override void Interact(GameState state)
     {

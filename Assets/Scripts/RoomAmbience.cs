@@ -4,7 +4,7 @@ using UnityEngine;
 public class RoomAmbience : MonoBehaviour
 {
     public AudioSource source;
-    public float fadeSeconds = 1.5f;
+    public float fadeSeconds = 1.5f, volume = 0.35f; // the clips peak at -1 dB, so a bed has to sit well below 1
 
     bool inside;
 
@@ -25,5 +25,5 @@ public class RoomAmbience : MonoBehaviour
     }
 
     void Update() =>
-        source.volume = Mathf.MoveTowards(source.volume, inside ? 1 : 0, Time.deltaTime / fadeSeconds);
+        source.volume = Mathf.MoveTowards(source.volume, inside ? volume : 0, Time.deltaTime / fadeSeconds);
 }

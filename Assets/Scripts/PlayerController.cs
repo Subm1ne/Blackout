@@ -54,6 +54,15 @@ public class PlayerController : MonoBehaviour
         body.Move((move + Vector3.up * fall) * Time.deltaTime);
     }
 
+    /// <summary>Puts the player somewhere else, standing and looking straight ahead.</summary>
+    public void Place(Vector3 position, Quaternion rotation)
+    {
+        transform.SetPositionAndRotation(position, rotation);
+        Physics.SyncTransforms(); // not by switching the controller off: the rooms left behind would never hear about it
+        pitch = fall = 0;
+        view.localRotation = Quaternion.identity;
+    }
+
     bool CanStand() =>
         !Physics.Raycast(transform.position + Vector3.up * body.height, Vector3.up, standHeight - body.height);
 }

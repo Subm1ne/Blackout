@@ -5,6 +5,8 @@ public class GameState : MonoBehaviour
 {
     public int fusesNeeded = 3;
     public Light[] houseLights;
+    public Renderer[] bulbs; // lamp meshes that glow once the power is back
+    public Material bulbOff, bulbOn;
     public AudioSource endingMusic;
 
     public int Carried { get; private set; }
@@ -30,6 +32,9 @@ public class GameState : MonoBehaviour
     {
         if (houseLights != null)
             foreach (var lamp in houseLights) lamp.enabled = true;
+        if (bulbs != null)
+            foreach (var bulb in bulbs)
+                bulb.sharedMaterials = Array.ConvertAll(bulb.sharedMaterials, m => m == bulbOff ? bulbOn : m);
         if (endingMusic && endingMusic.clip) endingMusic.Play();
         PowerRestored?.Invoke();
     }

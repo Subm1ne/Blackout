@@ -8,11 +8,13 @@ public class Thunder : MonoBehaviour
     public AudioClip[] clips;
     public float minWait = 30, maxWait = 60, flashSeconds = 0.12f, maxDelay = 2;
     public Color flashColor = new Color(0.3f, 0.35f, 0.5f);
+    public Light moon; // optional: the strike also shines in through the windows
+    public float moonFlash = 4;
 
     float wait;
     int last = -1;
 
-    void Start() => wait = Random.Range(minWait, maxWait);
+    void Start() => wait = 5; // the first strike comes early and lights up the main menu
 
     void Update()
     {
@@ -25,9 +27,12 @@ public class Thunder : MonoBehaviour
     IEnumerator Strike()
     {
         var normal = RenderSettings.ambientLight;
+        float moonlight = moon ? moon.intensity : 0;
         RenderSettings.ambientLight = flashColor;
+        if (moon) moon.intensity = moonFlash;
         yield return new WaitForSeconds(flashSeconds);
         RenderSettings.ambientLight = normal;
+        if (moon) moon.intensity = moonlight;
 
         float delay = Random.Range(0.3f, maxDelay);
         yield return new WaitForSeconds(delay);

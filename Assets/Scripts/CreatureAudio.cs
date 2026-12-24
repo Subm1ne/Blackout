@@ -7,7 +7,7 @@ public class CreatureAudio : MonoBehaviour
     public AudioSource steps, breath, voice; // all 3D; breath loops
     public AudioClip[] stepClips, growls;
     public AudioClip scream;
-    public float stride = 1.4f, minGrowl = 8, maxGrowl = 16;
+    public float stride = 1.4f, minGrowl = 8, maxGrowl = 16, growlVolume = 0.7f; // the scream plays at full level
 
     NavMeshAgent agent;
     float travelled, growlIn;
@@ -20,7 +20,13 @@ public class CreatureAudio : MonoBehaviour
         if (breath.clip) breath.Play();
         creature.StateChanged += state =>
         {
-            if (state == Creature.State.Chase && scream) voice.PlayOneShot(scream);
+            if (state == Creature.State.Chase && scream)
+            {
+                voice.Stop(); // a growl must not cover it
+                voice.pitch = 1;
+                voice.PlayOneShot(scream);
+            }
+            if (state == Creature.State.Investigate && !voice.isPlaying) growlIn = 0; // it heard something, and lets you know
         };
     }
 
@@ -37,17 +43,17 @@ public class CreatureAudio : MonoBehaviour
         if (growlIn <= 0)
         {
             growlIn = Random.Range(minGrowl, maxGrowl);
-            if (creature.Current != Creature.State.Chase) Play(voice, growls, ref lastGrowl);
+            if (creature.Current != Creature.State.Chase) Play(voice, growls, ref lastGrowl, growlVolume);
         }
 
         breath.pitch = creature.Current == Creature.State.Chase ? 1.25f : 1;
     }
 
-    static void Play(AudioSource source, AudioClip[] clips, ref int last)
+    static void Play(AudioSource source, AudioClip[] clips, ref int last, float volume = 1)
     {
         if (clips == null || clips.Length == 0) return;
         last = Footsteps.PickClipIndex(clips.Length, last);
         source.pitch = Random.Range(0.9f, 1.1f);
-        source.PlayOneShot(clips[last]);
+        source.PlayOneShot(clips[last], volume);
     }
 }

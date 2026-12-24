@@ -10,11 +10,13 @@ public class Creature : MonoBehaviour
     public PlayerController player;
     public GameState game;
     public Menu menu;
-    public Transform eyes;
+    public Transform eyes, face; // face: the head bone, what the player sees when caught
     public Transform[] patrolPoints;
     public float walkSpeed = 1.5f, chaseSpeed = 3.8f, poweredChaseSpeed = 4.3f;
     public float sightRange = 14, sightAngle = 60, runHearing = 12, walkHearing = 4;
+    public float speedUpPerCatch = 0.2f, topSpeed = 4.4f; // topSpeed stays under the player's run
     public float giveUpSeconds = 5, catchDistance = 1.3f, doorReach = 1.3f;
+    public float roarSeconds = 1.5f; // it stops and roars when it sees the player: the moment to run
 
     public State Current { get; private set; }
     public event Action<State> StateChanged;
@@ -23,7 +25,7 @@ public class Creature : MonoBehaviour
     Animator animator; // optional: the Mixamo model's animator, driven by "Speed"
     Door[] doors;
     Vector3 lastKnown;
-    float lostSeconds;
+    float lostSeconds, roarLeft;
     int point = -1;
     bool caught, heardNoise;
 
@@ -35,7 +37,11 @@ public class Creature : MonoBehaviour
 
     void Start()
     {
-        game.PowerRestored += () => chaseSpeed = poweredChaseSpeed; // the house wakes it up
+        game.PowerRestored += () =>
+        {
+            chaseSpeed = Mathf.Max(chaseSpeed, poweredChaseSpeed); // the house wakes it up
+            heardNoise = true; // and the fuse box gives the player away
+        };
         doors = Array.FindAll(FindObjectsByType<Door>(), door => door.openAngle != 0);
         NextPatrolPoint();
     }
@@ -44,6 +50,22 @@ public class Creature : MonoBehaviour
     public void HearNoise(Vector3 at, float range)
     {
         if (!player.IsHidden && Vector3.Distance(transform.position, at) < range) heardNoise = true;
+    }
+
+    /// <summary>After a catch: back to patrolling from the room farthest from the player, a little faster.</summary>
+    public void Release()
+    {
+        var far = patrolPoints[0].position;
+        for (int i = 1; i < patrolPoints.Length; i++)
+            if (PlayerDistance(i) > Vector3.Distance(far, player.transform.position)) far = patrolPoints[i].position;
+        agent.Warp(far);
+        agent.isStopped = caught = heardNoise = false;
+        if (roarLeft > 0) EndRoar();
+        walkSpeed += speedUpPerCatch;
+        chaseSpeed = Mathf.Min(chaseSpeed + speedUpPerCatch, topSpeed);
+        Current = State.Patrol;
+        StateChanged?.Invoke(Current);
+        NextPatrolPoint();
     }
 
     void Update()
@@ -61,7 +83,9 @@ public class Creature : MonoBehaviour
         {
             Current = next;
             StateChanged?.Invoke(next);
+            if (next == State.Chase) StartRoar();
         }
+        if (roarLeft > 0) Roar();
 
         agent.speed = Current == State.Chase ? chaseSpeed : walkSpeed;
         if (Current == State.Chase) agent.SetDestination(sees ? player.transform.position : lastKnown);
@@ -77,6 +101,31 @@ public class Creature : MonoBehaviour
             agent.isStopped = true;
             menu.Caught();
         }
+    }
+
+    void StartRoar()
+    {
+        roarLeft = roarSeconds;
+        agent.isStopped = true;
+        agent.velocity = Vector3.zero;
+        if (animator) animator.CrossFadeInFixedTime("Roar", 0.15f, 0, 1.1f); // the clip takes a second to rear up first
+    }
+
+    void Roar()
+    {
+        var to = player.transform.position - transform.position;
+        to.y = 0;
+        if (to != Vector3.zero)
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), 240 * Time.deltaTime);
+        roarLeft -= Time.deltaTime;
+        if (roarLeft <= 0) EndRoar();
+    }
+
+    void EndRoar()
+    {
+        roarLeft = 0;
+        agent.isStopped = false;
+        if (animator) animator.CrossFadeInFixedTime("Locomotion", 0.25f);
     }
 
     public static State Decide(State current, bool sees, bool hears, float lostSeconds, float giveUp, bool arrived)
@@ -96,7 +145,7 @@ public class Creature : MonoBehaviour
             var center = door.Center;
             float height = center.y - here.y;
             if (door.IsOpen || height < 0 || height > 2.5f) continue; // closed door on this floor only
-            if (new Vector2(center.x - here.x, center.z - here.z).magnitude < doorReach) door.Open();
+            if (new Vector2(center.x - here.x, center.z - here.z).magnitude < doorReach) door.Open(here);
         }
     }
 
@@ -118,10 +167,14 @@ public class Creature : MonoBehaviour
         return Vector3.Distance(transform.position, player.transform.position) < range;
     }
 
+    float PlayerDistance(int i) => Vector3.Distance(patrolPoints[i].position, player.transform.position);
+
     void NextPatrolPoint()
     {
         if (patrolPoints.Length == 0) return;
-        point = Footsteps.PickClipIndex(patrolPoints.Length, point);
+        // the nearer of two random rooms: it drifts towards the player, so it stays within earshot in a big house
+        int a = Footsteps.PickClipIndex(patrolPoints.Length, point), b = Footsteps.PickClipIndex(patrolPoints.Length, point);
+        point = PlayerDistance(a) < PlayerDistance(b) ? a : b;
         agent.SetDestination(patrolPoints[point].position);
     }
 }
